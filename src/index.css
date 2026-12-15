@@ -1,26 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #f0f4ff;
-  --color-brand-100: #e0e8ff;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-}
-
-@theme inline {
-  --color-panel: var(--color-slate-800);
-  --color-line: var(--color-slate-700);
-  --color-ink: var(--color-slate-100);
-  --color-muted: var(--color-slate-400);
+  /* Warm paper-ledger palette — deliberately not the default dark-indigo */
+  --color-paper: #f6f2ea;      /* page background */
+  --color-surface: #fffdf8;    /* cards / inputs */
+  --color-ink: #2b2620;        /* primary text */
+  --color-muted: #857c6f;      /* secondary text */
+  --color-line: #e4dccd;       /* borders */
+  --color-accent: #c2410c;     /* terracotta — primary action */
+  --color-accent-hover: #9a3412;
+  --color-accent-soft: #fbe9dd;/* accent tint */
+  --color-positive: #15803d;   /* gets back */
+  --color-negative: #b91c1c;   /* owes */
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  @apply bg-slate-950 text-ink antialiased;
+  @apply bg-paper text-ink antialiased;
   font-family:
     "Inter",
     -apple-system,
@@ -29,6 +28,12 @@ body {
     sans-serif;
 }
 
+/* Slightly warmer, subtle card shadow instead of flat borders everywhere */
+.card {
+  @apply bg-surface border border-line rounded-xl;
+  box-shadow: 0 1px 2px rgba(43, 38, 32, 0.05);
+}
+
 input[type="checkbox"] {
-  @apply accent-brand-500;
+  @apply accent-accent;
 }

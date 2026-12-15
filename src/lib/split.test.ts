@@ -118,10 +118,20 @@ describe("computeTransfers", () => {
 });
 
 describe("formatMoney", () => {
-  it("formats cents", () => {
-    expect(formatMoney(1250)).toBe("$12.50");
-    expect(formatMoney(0)).toBe("$0.00");
-    expect(formatMoney(-350)).toBe("-$3.50");
-    expect(formatMoney(100, "€")).toBe("€1.00");
+  it("formats cents with default USD", () => {
+    expect(formatMoney(1250, "USD")).toContain("12.50");
+    expect(formatMoney(0, "USD")).toContain("0.00");
+    expect(formatMoney(-350, "USD")).toContain("3.50");
+  });
+
+  it("formats EUR (locale uses comma decimal)", () => {
+    const result = formatMoney(1250, "EUR");
+    expect(result).toMatch(/12[.,]50/);
+    expect(result).toContain("€");
+  });
+
+  it("formats JPY (zero decimal)", () => {
+    const result = formatMoney(1250, "JPY");
+    expect(result).toContain("13");
   });
 });

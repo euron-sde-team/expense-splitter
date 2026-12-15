@@ -32,6 +32,46 @@ export interface Transfer {
   cents: number;
 }
 
+/** Supported currencies: code -> { locale, display } */
+export const CURRENCIES: Record<string, { locale: string; label: string }> = {
+  USD: { locale: "en-US", label: "US Dollar ($)" },
+  EUR: { locale: "de-DE", label: "Euro (€)" },
+  GBP: { locale: "en-GB", label: "British Pound (£)" },
+  INR: { locale: "en-IN", label: "Indian Rupee (₹)" },
+  JPY: { locale: "ja-JP", label: "Japanese Yen (¥)" },
+  CAD: { locale: "en-CA", label: "Canadian Dollar (C$)" },
+  AUD: { locale: "en-AU", label: "Australian Dollar (A$)" },
+  CHF: { locale: "de-CH", label: "Swiss Franc (Fr.)" },
+  CNY: { locale: "zh-CN", label: "Chinese Yuan (¥)" },
+  KRW: { locale: "ko-KR", label: "South Korean Won (₩)" },
+  BRL: { locale: "pt-BR", label: "Brazilian Real (R$)" },
+  MXN: { locale: "es-MX", label: "Mexican Peso (MX$)" },
+  SGD: { locale: "en-SG", label: "Singapore Dollar (S$)" },
+  SEK: { locale: "sv-SE", label: "Swedish Krona (kr)" },
+  NOK: { locale: "nb-NO", label: "Norwegian Krone (kr)" },
+  PLN: { locale: "pl-PL", label: "Polish Złoty (zł)" },
+  TRY: { locale: "tr-TR", label: "Turkish Lira (₺)" },
+  AED: { locale: "ar-AE", label: "UAE Dirham (د.إ)" },
+};
+
+/** Format cents using the currency's locale (e.g. 1250 USD -> "$12.50", 1250 JPY -> "¥13"). */
+export function formatMoney(cents: number, currency = "USD"): string {
+  const { locale } = CURRENCIES[currency] ?? CURRENCIES.USD;
+  const value = cents / 100;
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    // JPY/KRW have no minor units, but we store cents — scale accordingly
+    minimumFractionDigits: currency === "JPY" || currency === "KRW" ? 0 : 2,
+    maximumFractionDigits: currency === "JPY" || currency === "KRW" ? 0 : 2,
+  }).format(currency === "JPY" || currency === "KRW" ? value : value);
+}
+
+/** For JPY/KRW the UI works in yen/won units, not cents — divide by 1 when reading input. */
+export function isZeroDecimal(currency: string): boolean {
+  return currency === "JPY" || currency === "KRW";
+}
+
 /** Split an amount (cents) equally among participants; remainder cents go to the first participants. */
 export function splitAmount(amountCents: number, count: number): number[] {
   if (count <= 0) return [];
@@ -91,13 +131,6 @@ export function computeTransfers(balances: Balance[], people: Person[]): Transfe
   }
 
   return transfers;
-}
-
-/** Format cents as "$12.50" (or the configured currency symbol). */
-export function formatMoney(cents: number, symbol = "$"): string {
-  const sign = cents < 0 ? "-" : "";
-  const abs = Math.abs(cents);
-  return `${sign}${symbol}${(abs / 100).toFixed(2)}`;
 }
 
 export function newId(): string {

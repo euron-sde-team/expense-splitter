@@ -1,14 +1,14 @@
 import { useState } from "react";
-import type { Expense, Person } from "../lib/split";
+import { type Expense, type Person, formatMoney } from "../lib/split";
 
 export default function ExpenseForm({
   people,
   onSubmit,
-  symbol,
+  currency,
 }: {
   people: Person[];
   onSubmit: (expense: Omit<Expense, "id">) => void;
-  symbol: string;
+  currency: string;
 }) {
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
@@ -38,34 +38,34 @@ export default function ExpenseForm({
   };
 
   const perPerson =
-    participantIds.length > 0 && amountCents > 0
-      ? (amountCents / participantIds.length / 100).toFixed(2)
+    valid && participantIds.length > 0
+      ? formatMoney(Math.round(amountCents / participantIds.length), currency)
       : null;
 
   return (
     <form
-      className="space-y-3 rounded-lg border border-line bg-panel p-4"
+      className="card space-y-3 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
       <input
-        className="w-full rounded-md border border-line bg-slate-950 px-3 py-2 text-sm placeholder:text-muted focus:border-brand-500 focus:outline-none"
+        className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm placeholder:text-muted focus:border-accent focus:outline-none"
         placeholder="What was it? (e.g. Dinner)"
         value={label}
         onChange={(e) => setLabel(e.target.value)}
       />
       <div className="flex gap-2">
         <input
-          className="w-28 rounded-md border border-line bg-slate-950 px-3 py-2 text-sm placeholder:text-muted focus:border-brand-500 focus:outline-none"
-          placeholder={symbol + " amount"}
+          className="w-28 rounded-md border border-line bg-surface px-3 py-2 text-sm placeholder:text-muted focus:border-accent focus:outline-none"
+          placeholder="$ amount"
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
         />
         <select
-          className="flex-1 rounded-md border border-line bg-slate-950 px-3 py-2 text-sm"
+          className="flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm"
           value={payerId}
           onChange={(e) => setPayerId(e.target.value)}
           aria-label="Who paid"
@@ -94,12 +94,12 @@ export default function ExpenseForm({
       </fieldset>
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted">
-          {perPerson ? `${symbol}${perPerson} each` : ""}
+          {perPerson ? `${perPerson} each` : ""}
         </span>
         <button
           type="submit"
           disabled={!valid}
-          className="rounded-md bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-40"
+          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-40"
         >
           Add expense
         </button>
