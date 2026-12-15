@@ -33,6 +33,12 @@ npm run build  # dist/
 npm test       # 15 unit tests (vitest)
 ```
 
+## Screenshots
+
+| Empty state | With people and expenses |
+| --- | --- |
+| ![empty](docs/assets/screenshots/01-empty.png) | ![with data](docs/assets/screenshots/02-with-data.png) |
+
 ## How it works
 
 1. Add at least two people
