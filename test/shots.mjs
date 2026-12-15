@@ -63,17 +63,29 @@ for (let i = 0; i < 30; i++) {
 // 01 — empty state
 await save("01-empty");
 
-// 02 — add people + one expense
-await ev(`[...document.querySelectorAll("input[placeholder*='Name']")][0].value = "Alice"; [...document.querySelectorAll("button")].find(b => b.textContent === "Add")?.click()`);
+// 02 — add people + one expense (React controlled inputs need the native setter)
+await ev(`(() => {
+  const set = (el, value) => {
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, value);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  window.__set = set;
+})()`);
+await ev(`window.__set(document.querySelector("input[placeholder*='Name']"), "Alice")`);
+await sleep(300);
+await ev(`[...document.querySelectorAll("button")].find(b => b.textContent === "Add" && !b.disabled)?.click()`);
 await sleep(400);
-await ev(`[...document.querySelectorAll("input[placeholder*='Name']")][0].value = "Bob"; [...document.querySelectorAll("button")].find(b => b.textContent === "Add")?.click()`);
+await ev(`window.__set(document.querySelector("input[placeholder*='Name']"), "Bob")`);
+await sleep(300);
+await ev(`[...document.querySelectorAll("button")].find(b => b.textContent === "Add" && !b.disabled)?.click()`);
 await sleep(400);
-await ev(`[...document.querySelectorAll("input[placeholder*='What']")][0].value = "Dinner"`);
+await ev(`window.__set(document.querySelector("input[placeholder*='What']"), "Dinner")`);
 await sleep(200);
-await ev(`[...document.querySelectorAll("input[placeholder*='amount']")][0].value = "60"`);
+await ev(`window.__set(document.querySelector("input[placeholder*='amount']"), "60")`);
 await sleep(200);
 await ev(`[...document.querySelectorAll("button")].find(b => b.textContent === "Add expense")?.click()`);
-await sleep(700);
+await sleep(800);
 await ev(`window.scrollTo(0, 0)`);
 await save("02-with-data");
 
