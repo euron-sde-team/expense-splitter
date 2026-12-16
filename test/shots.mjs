@@ -6,7 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 const PORT = 5175;
 const BIN = "/Users/aashishjha/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
 const CDP = 9372;
-const OUT = "/Users/aashishjha/Desktop/Euron-code-projects/euron-expense-splitter/docs/assets/screenshots/";
+const OUT = "/Users/aashishjha/Desktop/Euron-code-projects/expense-splitter/docs/assets/screenshots/";
 await mkdir(OUT, { recursive: true });
 
 const chrome = spawn(BIN, [
