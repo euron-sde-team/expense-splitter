@@ -61,9 +61,12 @@ npm test       # 17 unit tests (vitest)
 
 ## 🖼️ Screenshots
 
-| Empty state | With people and expenses |
-| --- | --- |
-| ![empty](docs/assets/screenshots/01-empty.png) | ![with data](docs/assets/screenshots/02-with-data.png) |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/01-empty.png" alt="Empty state"><br><sub><b>Empty state.</b> Add your first people to start splitting — everything runs client-side in localStorage.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/02-with-data.png" alt="People, expenses and settlement plan"><br><sub><b>With data.</b> People, an expense split between them, live net balances and the minimal settlement plan.</sub></td>
+  </tr>
+</table>
 
 ## 🔁 How it works
 
