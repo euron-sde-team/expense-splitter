@@ -1,22 +1,57 @@
-# Expense Splitter
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="expense-splitter: split shared bills between friends — see who owes whom in one screen" width="100%">
+</p>
 
-Split shared bills between friends — see who owes whom in one screen. Add people, track expenses, and get a minimal settlement plan (fewest transfers possible).
+<p align="center">
+  <h1>💸 Expense Splitter</h1>
+</p>
 
-![banner](docs/assets/banner.svg)
+<p align="center">
+  <img alt="Open source" src="https://img.shields.io/badge/open_source-%E2%9D%A4-059669?style=flat">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0e7490?style=flat"></a>
+  <img alt="React" src="https://img.shields.io/badge/React-19-61dafb?style=flat&logo=react&logoColor=white">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-18+-339933?style=flat&logo=nodedotjs&logoColor=white">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-17_passing-34d399?style=flat">
+  <br>
+  <a href="https://github.com/euron-sde-team/expense-splitter/stargazers"><img alt="Star this repo" src="https://img.shields.io/github/stars/euron-sde-team/expense-splitter?style=social&label=Star%20this%20repo"></a>
+  <a href="https://github.com/euron-sde-team/expense-splitter/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/euron-sde-team/expense-splitter?style=flat&color=059669"></a>
+  <a href="https://github.com/euron-sde-team/expense-splitter/pulls"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-34d399?style=flat"></a>
+  <a href="https://euron.one/code-agent"><img alt="Built with Euron Code" src="https://img.shields.io/badge/built_with-Euron_Code-6d28d9?style=flat"></a>
+</p>
 
-[![Built with Euron Code](https://img.shields.io/badge/built%20with-Euron%20Code-7c3aed)](https://euron.one/code-agent)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+<p align="center">
+  <b><a href="#-quickstart">Quickstart</a></b> ·
+  <b><a href="#-what-it-does">What it does</a></b> ·
+  <b><a href="#%EF%B8%8F-screenshots">Screenshots</a></b> ·
+  <b><a href="#-how-it-works">How it works</a></b> ·
+  <b><a href="#-tests">Tests</a></b> ·
+  <b><a href="#-architecture">Architecture</a></b>
+</p>
 
----
+**Expense Splitter** splits shared bills between friends — see who owes whom in
+one screen. Add people, track expenses, and get a minimal settlement plan (fewest
+transfers possible). It is 100% client-side: your data stays in `localStorage`,
+nothing goes to a server.
 
-## What it does
+## ⚡ Quickstart
+
+```bash
+git clone https://github.com/euron-sde-team/expense-splitter.git
+cd expense-splitter
+npm install
+npm run dev    # http://localhost:5175
+npm run build  # dist/
+npm test       # 17 unit tests (vitest)
+```
+
+## ✨ What it does
 
 - 💸 **Track expenses** — who paid, how much, who shares it
 - 📊 **Real-time balances** — each person sees if they owe or get back
 - ⚡ **Minimal settlement plan** — greedy algorithm finds the fewest transfers to settle up
 - 🔒 **100% client-side** — your data stays in localStorage, nothing goes to a server
 
-## Features
+## 🧩 Features
 
 - 👥 **People** — add/rename/remove group members
 - 💰 **Expenses** — label, amount, payer, participant subset
@@ -24,31 +59,34 @@ Split shared bills between friends — see who owes whom in one screen. Add peop
 - 📱 **Responsive** — works on mobile and desktop
 - ⚡ **Fast** — no backend, no network, instant recalculation
 
-## Quickstart
-
-```bash
-npm install
-npm run dev    # http://localhost:5175
-npm run build  # dist/
-npm test       # 15 unit tests (vitest)
-```
-
-## Screenshots
+## 🖼️ Screenshots
 
 | Empty state | With people and expenses |
 | --- | --- |
 | ![empty](docs/assets/screenshots/01-empty.png) | ![with data](docs/assets/screenshots/02-with-data.png) |
 
-## How it works
+## 🔁 How it works
 
 1. Add at least two people
 2. Record each expense: label, amount, who paid, who shares it (default: everyone)
 3. The app computes each person's net balance (positive = gets back, negative = owes)
 4. A greedy settlement algorithm matches the largest debtor with the largest creditor until everyone is even — typically 1–2 transfers per person
 
-All amounts use integer cents to avoid float errors. Remainder cents from uneven splits go to the first participants.
+All amounts use integer cents to avoid float errors. Remainder cents from uneven
+splits go to the first participants.
 
-## Built with
+## 🧪 Tests
+
+```bash
+npm test    # 17 unit tests (vitest)
+```
+
+Covering equal and uneven splits with remainder distribution, net balance
+computation, greedy transfer plans (minimality and the zero-sum invariant),
+currency formatting including zero-decimal currencies, and edge cases (empty
+groups, settled states).
+
+## 🛠️ Built with
 
 - [React 19](https://react.dev)
 - [TypeScript](https://typescriptlang.org)
@@ -56,8 +94,50 @@ All amounts use integer cents to avoid float errors. Remainder cents from uneven
 - [Tailwind CSS v4](https://tailwindcss.com)
 - [Vitest](https://vitest.dev)
 
-## License
+## 🏗️ Architecture
 
-MIT — see [LICENSE](LICENSE)
+The app is 100% client-side: `App.tsx` owns a single persisted state in
+`localStorage` and derives everything else. All money maths lives in a pure
+library (`src/lib/split.ts`) — integer cents throughout, equal splits with
+deterministic remainder handling, net balances per person, and a greedy
+largest-debtor/largest-creditor settlement that produces a near-minimal transfer
+plan. React components are thin views over that core, so the financial logic is
+fully unit-tested without a DOM.
 
-Built with [Euron Code](https://euron.one/code-agent)
+Full architecture document → [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+<h3 align="center">Built with Euron Code</h3>
+
+<p align="center">This repository was built with <b><a href="https://euron.one/code-agent">Euron Code</a></b>, the terminal coding agent for Euron students — from the people who build these platforms. If you like how this repository is built, come and see what we build with it.</p>
+
+<p align="center">
+  <a href="https://euron.one"><img src="https://img.shields.io/badge/Euron-learn_with_industry_experts-6d28d9?style=flat" alt="Euron"></a>
+  <a href="https://www.instagram.com/euron_official"><img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white" alt="Instagram"></a>
+  <a href="https://www.linkedin.com/company/euronone/posts/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+  <a href="https://x.com/euron712"><img src="https://img.shields.io/badge/X-000000?style=flat-square&logo=x&logoColor=white" alt="X"></a>
+  <a href="https://www.youtube.com/@Euron-official"><img src="https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white" alt="YouTube"></a>
+</p>
+
+---
+
+## 📚 Table of contents
+
+- [Quickstart](#-quickstart)
+- [What it does](#-what-it-does)
+- [Features](#-features)
+- [Screenshots](#️-screenshots)
+- [How it works](#-how-it-works)
+- [Tests](#-tests)
+- [Built with](#️-built-with)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Contributing](#-contributing)
+- [License](#-license)
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Please run `npm test` before opening a
+PR — the suite must stay green (it runs fully offline, no network needed).
+
+## 📄 License
+
+[MIT](LICENSE) © ENGAGESPHERE TECHNOLOGY PRIVATE LIMITED
