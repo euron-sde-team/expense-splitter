@@ -44,28 +44,28 @@ export default function ExpenseForm({
 
   return (
     <form
-      className="card space-y-3 p-4"
+      className="card space-y-4 p-5"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
       <input
-        className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm placeholder:text-muted focus:border-accent focus:outline-none"
+        className="w-full rounded-xl border border-line bg-panel px-4 py-2.5 text-sm placeholder:text-ink-dimmer focus:border-accent/50 focus:ring-2 focus:ring-accent/15 transition-all duration-200 outline-none"
         placeholder="What was it? (e.g. Dinner)"
         value={label}
         onChange={(e) => setLabel(e.target.value)}
       />
       <div className="flex gap-2">
         <input
-          className="w-28 rounded-md border border-line bg-surface px-3 py-2 text-sm placeholder:text-muted focus:border-accent focus:outline-none"
+          className="w-28 rounded-xl border border-line bg-panel px-4 py-2.5 text-sm placeholder:text-ink-dimmer focus:border-accent/50 focus:ring-2 focus:ring-accent/15 transition-all duration-200 outline-none"
           placeholder="$ amount"
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
         />
         <select
-          className="flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className="flex-1 rounded-xl border border-line bg-panel px-4 py-2.5 text-sm transition-all duration-200 focus:border-accent/50 focus:ring-2 focus:ring-accent/15 outline-none"
           value={payerId}
           onChange={(e) => setPayerId(e.target.value)}
           aria-label="Who paid"
@@ -78,28 +78,40 @@ export default function ExpenseForm({
         </select>
       </div>
       <fieldset>
-        <legend className="mb-1 text-xs text-muted">Shares it</legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <legend className="mb-2 text-xs font-medium text-ink-dim">Shares it</legend>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           {people.map((p) => (
-            <label key={p.id} className="flex items-center gap-1.5 text-sm">
+            <label
+              key={p.id}
+              className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-all duration-150 ${
+                participantIds.includes(p.id)
+                  ? "bg-accent-soft text-accent"
+                  : "bg-panel-2 text-ink-dim"
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={participantIds.includes(p.id)}
                 onChange={() => toggle(p.id)}
+                className="h-3.5 w-3.5 rounded border-line accent-accent"
               />
               {p.name}
             </label>
           ))}
         </div>
       </fieldset>
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-muted">
-          {perPerson ? `${perPerson} each` : ""}
+      <div className="flex items-center justify-between pt-1">
+        <span className="text-xs text-ink-dim">
+          {perPerson ? (
+            <span className="rounded-md bg-panel-2 px-2 py-1 font-mono">{perPerson} each</span>
+          ) : (
+            ""
+          )}
         </span>
         <button
           type="submit"
           disabled={!valid}
-          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-40"
+          className="rounded-xl bg-gradient-to-r from-accent to-accent-hover px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-accent/20 transition-all duration-200 hover:shadow-md hover:shadow-accent/30 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
         >
           Add expense
         </button>
