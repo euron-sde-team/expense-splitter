@@ -109,6 +109,13 @@ fully unit-tested without a DOM.
 
 Full architecture document → [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
+### Design decisions
+
+- **100% client-side** — your data stays in `localStorage`, nothing goes to a server. No backend, no auth, no network. The app works offline.
+- **Integer cents throughout** — all money maths uses integer cents to avoid float errors. Remainder cents from uneven splits go to the first participants (deterministic).
+- **Greedy settlement algorithm** — matches the largest debtor with the largest creditor until everyone is even. Produces a near-minimal transfer plan (typically 1–2 transfers per person), not provably minimal but fast and intuitive.
+- **Pure library** — all financial logic lives in `src/lib/split.ts` (balance computation, settlement plan, currency formatting). React components are thin views over that core; the logic is fully unit-tested without a DOM.
+
 <h3 align="center">Built with Euron Code</h3>
 
 <p align="center">This repository was built with <b><a href="https://euron.one/code-agent">Euron Code</a></b>, the terminal coding agent for Euron students — from the people who build these platforms. If you like how this repository is built, come and see what we build with it.</p>
