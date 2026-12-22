@@ -11,7 +11,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0e7490?style=flat"></a>
   <img alt="React" src="https://img.shields.io/badge/React-19-61dafb?style=flat&logo=react&logoColor=white">
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-18+-339933?style=flat&logo=nodedotjs&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-17_passing-34d399?style=flat">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-32_passing-34d399?style=flat">
   <br>
   <a href="https://github.com/euron-sde-team/expense-splitter/stargazers"><img alt="Star this repo" src="https://img.shields.io/github/stars/euron-sde-team/expense-splitter?style=social&label=Star%20this%20repo"></a>
   <a href="https://github.com/euron-sde-team/expense-splitter/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/euron-sde-team/expense-splitter?style=flat&color=059669"></a>
@@ -41,7 +41,7 @@ cd expense-splitter
 npm install
 npm run dev    # http://localhost:5175
 npm run build  # dist/
-npm test       # 17 unit tests (vitest)
+npm test       # 32 unit tests (vitest)
 ```
 
 ## ✨ What it does
@@ -81,13 +81,16 @@ splits go to the first participants.
 ## 🧪 Tests
 
 ```bash
-npm test    # 17 unit tests (vitest)
+npm test    # 32 unit tests (vitest)
 ```
 
 Covering equal and uneven splits with remainder distribution, net balance
 computation, greedy transfer plans (minimality and the zero-sum invariant),
 currency formatting including zero-decimal currencies, and edge cases (empty
-groups, settled states).
+groups, settled states). The expense-form selection logic is covered too:
+people added while the form is open are ticked by default, removed people
+drop out of the split, deliberate unticks are preserved, and the payer falls
+back when the chosen payer is removed.
 
 ## 🛠️ Built with
 
@@ -114,7 +117,7 @@ Full architecture document → [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **100% client-side** — your data stays in `localStorage`, nothing goes to a server. No backend, no auth, no network. The app works offline.
 - **Integer cents throughout** — all money maths uses integer cents to avoid float errors. Remainder cents from uneven splits go to the first participants (deterministic).
 - **Greedy settlement algorithm** — matches the largest debtor with the largest creditor until everyone is even. Produces a near-minimal transfer plan (typically 1–2 transfers per person), not provably minimal but fast and intuitive.
-- **Pure library** — all financial logic lives in `src/lib/split.ts` (balance computation, settlement plan, currency formatting). React components are thin views over that core; the logic is fully unit-tested without a DOM.
+- **Pure library** — all financial logic lives in `src/lib/split.ts` (balance computation, settlement plan, currency formatting) and `src/lib/expense-form.ts` (which participants/payer the form shows, kept in sync with the current people list). React components are thin views over that core; the logic is fully unit-tested without a DOM.
 
 <h3 align="center">Built with Euron Code</h3>
 
