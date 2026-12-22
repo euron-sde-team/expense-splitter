@@ -1,5 +1,14 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { type Expense, type Person, formatMoney } from "../lib/split";
+import {
+  initialExpenseFormSelection,
+  reconcileExpenseFormSelection,
+  resolvedPayerId,
+  sanitizeExpenseSelection,
+  selectedParticipants,
+  toggleParticipant,
+  type ExpenseFormSelection,
+} from "../lib/expense-form";
 
 export default function ExpenseForm({
   people,
@@ -12,15 +21,22 @@ export default function ExpenseForm({
 }) {
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
-  const [payerId, setPayerId] = useState(people[0]?.id ?? "");
-  const [participantIds, setParticipantIds] = useState<string[]>(
-    people.map((p) => p.id),
+  // Only deliberate choices are stored (unticked ids, last explicit payer).
+  // Who is ticked and who pays are derived from the live people list, so
+  // adding/removing people while the form is open is reflected at once:
+  // new people are ticked by default, removed people drop out, and a
+  // removed payer falls back to the first person.
+  const [selection, setSelection] = useState<ExpenseFormSelection>(
+    initialExpenseFormSelection,
   );
+  const reconciled = useMemo(
+    () => reconcileExpenseFormSelection(people, selection),
+    [people, selection],
+  );
+  const payerId = resolvedPayerId(people, reconciled);
+  const participantIds = selectedParticipants(people, reconciled);
 
-  const toggle = (id: string) =>
-    setParticipantIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
+  const toggle = (id: string) => setSelection((prev) => toggleParticipant(prev, id));
 
   const amountCents = Math.round(parseFloat(amount) * 100);
   const valid =
@@ -32,7 +48,15 @@ export default function ExpenseForm({
 
   const submit = () => {
     if (!valid) return;
-    onSubmit({ label: label.trim(), amountCents, payerId, participantIds });
+    // Defensive: never save a payer or participant who no longer exists.
+    const sanitized = sanitizeExpenseSelection(people, payerId, participantIds);
+    if (!sanitized) return;
+    onSubmit({
+      label: label.trim(),
+      amountCents,
+      payerId: sanitized.payerId,
+      participantIds: sanitized.participantIds,
+    });
     setLabel("");
     setAmount("");
   };
@@ -67,7 +91,7 @@ export default function ExpenseForm({
         <select
           className="flex-1 rounded-xl border border-line bg-panel px-4 py-2.5 text-sm transition-all duration-200 focus:border-accent/50 focus:ring-2 focus:ring-accent/15 outline-none"
           value={payerId}
-          onChange={(e) => setPayerId(e.target.value)}
+          onChange={(e) => setSelection((prev) => ({ ...prev, payerId: e.target.value }))}
           aria-label="Who paid"
         >
           {people.map((p) => (

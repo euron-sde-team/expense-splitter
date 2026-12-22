@@ -28,7 +28,9 @@ flowchart LR
 | `src/components/ExpenseForm.tsx` | New expense: label, amount, payer, participants (default: everyone) |
 | `src/components/ExpenseList.tsx` | Expense list with removal |
 | `src/components/CurrencyPicker.tsx` | Currency selector driving `formatMoney` |
+| `src/lib/expense-form.ts` | Expense-form selection: derives who pays / who shares from the live people list (new people ticked by default, removed people dropped, removed payer falls back) so the form can never hold a stale participant or payer |
 | `src/lib/split.test.ts` | vitest suite for the money core |
+| `src/lib/expense-form.test.ts` | vitest suite for the expense-form selection logic |
 
 ## Key design decisions
 
@@ -36,9 +38,9 @@ flowchart LR
 - **Greedy near-minimal settlement.** `computeTransfers` repeatedly matches the largest debtor with the largest creditor until everyone is even — deterministic, O(n log n), typically 1–2 transfers per person, with a step guard so it can never loop forever (`split.ts:106`).
 - **Client-only persistence.** One `localStorage` key (`expense-splitter-data-v1`) holding people, expenses and currency; corrupted or full storage degrades to in-memory state instead of crashing (`App.tsx:25`).
 - **Deletion consistency.** Removing a person also removes every expense they paid or share, because orphaned references would break the balance maths (`App.tsx:60`).
-- **Derived state, never stored.** Balances and transfers are recomputed with `useMemo` from people + expenses; no cached totals can drift out of sync.
+- **Derived state, never stored.** Balances and transfers are recomputed with `useMemo` from people + expenses; no cached totals can drift out of sync. The expense form follows the same rule: it stores only deliberate unticks and the last explicit payer, and derives participants/payer from the current people list — so changing the people list while the form is open is reflected immediately instead of leaving stale selections behind.
 - **Pure core / thin UI split.** All arithmetic lives in `src/lib/split.ts` with no React import, so the entire financial layer is testable without a DOM.
 
 ## Testing strategy
 
-vitest (`npm test`), 17 tests in `src/lib/split.test.ts` covering: equal and uneven splits with remainder distribution, net balance computation across multi-expense scenarios, greedy transfer plans (minimality, zero-sum invariant), currency formatting including zero-decimal currencies, and edge cases (empty groups, settled states). Linting via oxlint (`npm run lint`).
+vitest (`npm test`), 32 tests in `src/lib/split.test.ts` and `src/lib/expense-form.test.ts` covering: equal and uneven splits with remainder distribution, net balance computation across multi-expense scenarios, greedy transfer plans (minimality, zero-sum invariant), currency formatting including zero-decimal currencies, and edge cases (empty groups, settled states). `expense-form.test.ts` covers the form's people-list tracking: additions ticked by default, removals dropped from the split, deliberate unticks preserved, and payer fallback when the payer is removed. Linting via oxlint (`npm run lint`).
